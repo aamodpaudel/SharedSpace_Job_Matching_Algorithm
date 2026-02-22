@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Account | SharedSpace{% endblock %}
+
+{% block content %}
+<section class="sec-dark"
+    style="min-height: 80vh; padding: 140px 44px; justify-content:center; align-items:center; display:flex;">
+    <div class="warm-card" style="width: 100%; max-width: 500px; padding: 40px; text-align: left;">
+        <h2 class="card-headline">Shared<span class="red">Space</span></h2>
+        <div
+            style="font-family: var(--mono); font-size: 14px; line-height: 1.6; color: var(--card-ink); margin-top:20px;">
+            {% block inner_content %}
+            <!-- allauth templates sometimes inject here -->
+            {% endblock %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,27 @@
+# Fly.io configuration for SharedSpace
+app = "sharedspace"
+primary_region = "iad"  # US East — change to "lhr" for UK, "sin" for Asia
+
+[build]
+
+[env]
+  PORT = "8000"
+  DJANGO_SETTINGS_MODULE = "sharedspace_backend.settings"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = false   # Keep always-on (free tier allows this)
+  auto_start_machines = true
+  min_machines_running = 1
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory_mb = 256
+
+# Persistent volume for SQLite DB + uploaded resumes
+# Run once after deploy: fly volumes create sharedspace_data --size 1
+[[mounts]]
+  source = "sharedspace_data"
+  destination = "/data"

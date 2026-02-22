@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: sharedspace
+    runtime: python
+    buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate"
+    startCommand: "gunicorn sharedspace_backend.wsgi"
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: sharedspace_backend.settings
+      - key: DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true        # Render auto-generates a secure key
+      - key: DATA_DIR
+        value: "/opt/render/project/src"
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false                # You'll fill this in the Render dashboard
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

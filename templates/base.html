@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SharedSpace{% endblock %}</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@300;400;500&family=Cabinet+Grotesk:wght@400;500;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+    <div id="toast"></div>
+
+    <nav>
+        <a href="{% url 'landing' %}" class="nav-logo">SharedSpace<sup>®</sup></a>
+        <div class="nav-links">
+            {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+            {% if user.is_staff %}
+            <a href="{% url 'admin:index' %}" class="nav-link">Admin</a>
+            {% endif %}
+            <form method="post" action="{% url 'account_logout' %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="nav-cta" style="border:none; cursor:pointer;">Log Out</button>
+            </form>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Log In</a>
+            <a href="{% url 'account_signup' %}" class="nav-cta">Get Started</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main style="padding-top: 56px; min-height: 80vh;">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <div class="footer-logo">SharedSpace<sup>®</sup></div>
+        <div class="footer-copy">© 2026 SharedSpace. All rights reserved.</div>
+    </footer>
+</body>
+
+</html>

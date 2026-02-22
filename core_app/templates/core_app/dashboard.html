@@ -1,0 +1,211 @@
+{% extends "core_app/dashboard_base.html" %}
+{% block page_title %}Home{% endblock %}
+{% block content %}
+
+<!-- Welcome -->
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+    <div>
+        <div style="font-family:var(--display);font-size:26px;color:var(--text);letter-spacing:-0.01em;">Welcome, <span
+                style="color:var(--accent);">{{ display_name }}</span></div>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px;">Here's your job search overview</div>
+    </div>
+    <a href="{% url 'matches' %}" class="btn-solid">View all matches &rarr;</a>
+</div>
+
+<!-- Streak -->
+<div class="streak-card">
+    <div>
+        <div class="streak-num"><span class="streak-dot"></span> 0 Day Streak</div>
+        <div class="streak-caption">View 5 matches to start your streak!</div>
+    </div>
+    <div class="streak-divider"></div>
+    <div class="streak-progress-wrap">
+        <div class="streak-progress-label"><span>Recruiter Highlight</span><span style="color:var(--accent);">day
+                0/7</span></div>
+        <div class="streak-track">
+            <div class="streak-fill" style="width:0%"></div>
+        </div>
+    </div>
+    <div class="streak-actions">
+        <button class="btn-outline">Match Preferences</button>
+        <a href="{% url 'matches' %}" class="btn-solid">All Matches &rarr;</a>
+    </div>
+</div>
+
+<!-- Match section — gated on resume upload -->
+{% if has_resume %}
+<div class="sec-header">
+    <div class="sec-title">Your Match Lists</div>
+    <a href="{% url 'matches' %}" class="sec-link">See all &rarr;</a>
+</div>
+<div class="match-grid">
+    <div class="match-tile highlight"><span class="match-tile-icon">Best Matches</span>
+        <div class="match-tile-label">Your best job matches</div>
+        <div class="match-tile-count">7 new today</div>
+    </div>
+    <div class="match-tile accent2"><span class="match-tile-icon">This Week</span>
+        <div class="match-tile-label">Jobs added this week</div>
+        <div class="match-tile-count">24 roles</div>
+    </div>
+    <div class="match-tile warm"><span class="match-tile-icon">Salary</span>
+        <div class="match-tile-label">Jobs with salary data</div>
+        <div class="match-tile-count">11 roles</div>
+    </div>
+    <div class="match-tile">
+        <div class="upgrade-badge">Upgrade</div><span class="match-tile-icon">Connections</span>
+        <div class="match-tile-label">Companies you're connected with</div>
+        <div class="match-tile-count">Unlock with Pro</div>
+    </div>
+    <div class="match-tile"><span class="match-tile-icon">Remote</span>
+        <div class="match-tile-label">Fully remote roles</div>
+        <div class="match-tile-count">5 roles</div>
+    </div>
+    <div class="match-tile"><span class="match-tile-icon">Revisit</span>
+        <div class="match-tile-label">Take another look</div>
+        <div class="match-tile-count">3 revisits</div>
+    </div>
+    <div class="match-tile"><span class="match-tile-icon">Skills</span>
+        <div class="match-tile-label">Jobs with your favorite skills</div>
+        <div class="match-tile-count">Python &middot; ML</div>
+    </div>
+    <div class="match-tile muted-tile"><span class="match-tile-icon">Discover</span>
+        <div class="match-tile-label">Discover something new</div>
+        <div class="match-tile-count">Expand your search</div>
+    </div>
+</div>
+
+<div class="sec-header">
+    <div class="sec-title">Top Matches For You</div>
+    <a href="{% url 'matches' %}" class="sec-link">View all &rarr;</a>
+</div>
+<div class="job-list" style="margin-bottom:28px;">
+    {% for job in matching_jobs %}
+    <div class="job-row">
+        <div class="job-score">
+            <div class="job-score-num">{{ job.score }}</div>
+            <div class="job-score-pct">match</div>
+        </div>
+        <div class="job-details">
+            <div class="job-title">{{ job.title }}</div>
+            <div class="job-company">{{ job.company }} &middot; {{ job.location }}</div>
+            <div class="job-tags">{% for tag in job.tags %}<span class="job-tag">{{ tag }}</span>{% endfor %}</div>
+        </div>
+        <div class="job-new">NEW</div>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<!-- No resume — caution banner -->
+<div
+    style="background:#fffbea;border:1.5px solid #e6c84a;border-radius:14px;padding:24px 28px;margin-bottom:28px;display:flex;align-items:flex-start;gap:18px;">
+    <div style="font-family:var(--mono);font-size:20px;font-weight:700;flex-shrink:0;color:#b38a00;margin-top:2px;">/!\
+    </div>
+    <div>
+        <div style="font-weight:700;font-size:15px;color:#7a5c00;margin-bottom:4px;">No resume uploaded &mdash; 0
+            matches</div>
+        <div style="font-size:13px;color:#a07800;line-height:1.6;margin-bottom:14px;">
+            Upload your CV once and SharedSpace will match you against thousands of live job postings with 90%+
+            accuracy. You'll be notified the moment the right role appears.
+        </div>
+        <a href="{% url 'resume' %}" class="btn-solid" style="background:#b38a00;border:none;">Upload your resume
+            &rarr;</a>
+    </div>
+</div>
+
+<!-- Blurred/locked match preview -->
+<div class="sec-header">
+    <div class="sec-title">Your Match Lists</div>
+    <span style="font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:0.1em;">LOCKED — upload resume
+        to unlock</span>
+</div>
+<div class="match-grid" style="opacity:0.25;pointer-events:none;user-select:none;filter:blur(2px);">
+    <div class="match-tile highlight"><span class="match-tile-icon">Best Matches</span>
+        <div class="match-tile-label">Your best job matches</div>
+        <div class="match-tile-count">-- new today</div>
+    </div>
+    <div class="match-tile accent2"><span class="match-tile-icon">This Week</span>
+        <div class="match-tile-label">Jobs added this week</div>
+        <div class="match-tile-count">-- roles</div>
+    </div>
+    <div class="match-tile warm"><span class="match-tile-icon">Salary</span>
+        <div class="match-tile-label">Jobs with salary data</div>
+        <div class="match-tile-count">-- roles</div>
+    </div>
+    <div class="match-tile"><span class="match-tile-icon">Remote</span>
+        <div class="match-tile-label">Fully remote roles</div>
+        <div class="match-tile-count">-- roles</div>
+    </div>
+    <div class="match-tile"><span class="match-tile-icon">Skills</span>
+        <div class="match-tile-label">Jobs with your favorite skills</div>
+        <div class="match-tile-count">--</div>
+    </div>
+    <div class="match-tile"><span class="match-tile-icon">Revisit</span>
+        <div class="match-tile-label">Take another look</div>
+        <div class="match-tile-count">--</div>
+    </div>
+    <div class="match-tile muted-tile"><span class="match-tile-icon">Discover</span>
+        <div class="match-tile-label">Discover something new</div>
+        <div class="match-tile-count">--</div>
+    </div>
+    <div class="match-tile muted-tile"><span class="match-tile-icon">Connections</span>
+        <div class="match-tile-label">Company connections</div>
+        <div class="match-tile-count">--</div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Get started steps -->
+<div class="steps-card">
+    <div class="steps-header">
+        <div class="steps-title">Get Started with SharedSpace</div>
+        <div class="steps-count">{% if has_resume %}3{% else %}2{% endif %}/5</div>
+    </div>
+    <div class="steps-subtitle">Complete a few steps to land your next job.</div>
+    <div class="steps-track">
+        <div class="steps-fill" style="width:{% if has_resume %}60{% else %}40{% endif %}%"></div>
+    </div>
+    <div>
+        <div class="step-item">
+            <div class="step-check done">&#10003;</div>
+            <div>
+                <div class="step-label">Create your account</div>
+                <div class="step-desc">You're signed in and ready to go.</div>
+            </div>
+        </div>
+        <div class="step-item">
+            <div class="step-check done">&#10003;</div>
+            <div>
+                <div class="step-label">View your first match</div>
+                <div class="step-desc">SharedSpace automatically generates job matches personalized to you.</div>
+            </div>
+        </div>
+        <div class="step-item">
+            <div class="step-check {% if has_resume %}done{% else %}todo{% endif %}">{% if has_resume %}&#10003;{% endif %}</div>
+            <div>
+                <div class="step-label">Upload your resume</div>
+                <div class="step-desc">{% if has_resume %}{{ resume_filename }} uploaded.{% else %}Get better matches by
+                    uploading your resume once.{% endif %}</div>
+            </div>
+            {% if not has_resume %}<a href="{% url 'resume' %}" class="step-arrow"
+                style="text-decoration:none;color:var(--accent);">&rarr;</a>{% endif %}
+        </div>
+        <div class="step-item">
+            <div class="step-check todo"></div>
+            <div>
+                <div class="step-label">Set your job preferences</div>
+                <div class="step-desc">Tell us what roles, locations, and salary you're targeting.</div>
+            </div>
+            <div class="step-arrow">&rarr;</div>
+        </div>
+        <div class="step-item">
+            <div class="step-check todo"></div>
+            <div>
+                <div class="step-label">Apply for your first job</div>
+                <div class="step-desc">Apply with a few clicks.</div>
+            </div>
+            <div class="step-arrow">&rarr;</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

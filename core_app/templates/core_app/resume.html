@@ -1,0 +1,110 @@
+{% extends "core_app/dashboard_base.html" %}
+{% block page_title %}Resume{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div class="page-title">Resume Manager</div>
+    <div class="page-subtitle">Upload your CV to unlock job matching</div>
+</div>
+
+{% if has_resume %}
+<!-- Already uploaded -->
+<div
+    style="background:#f0faf5;border:1.5px solid #5bbf91;border-radius:14px;padding:22px 28px;margin-bottom:24px;display:flex;align-items:center;gap:18px;">
+    <div style="font-family:var(--mono);font-size:18px;color:#2a7a55;flex-shrink:0;">OK</div>
+    <div>
+        <div style="font-weight:700;font-size:15px;color:#1a5c3a;margin-bottom:3px;">Resume uploaded successfully</div>
+        <div style="font-size:13px;color:#2a7a55;margin-bottom:8px;">{{ resume_filename }} &mdash; SharedSpace is now
+            matching you against
+            live job postings.</div>
+        {% if resume_url %}
+        <a href="{{ resume_url }}" target="_blank" class="btn-outline"
+            style="font-size:9px;text-decoration:none;display:inline-block;">Download / preview &rarr;</a>
+        {% endif %}
+    </div>
+</div>
+<div style="margin-bottom:24px;">
+    <form method="post" enctype="multipart/form-data" style="display:inline;">
+        {% csrf_token %}
+        <label style="cursor:pointer;">
+            <input type="file" name="resume" accept=".pdf,.doc,.docx" style="display:none;"
+                onchange="this.form.submit()">
+            <span class="btn-outline" style="cursor:pointer;">Replace resume</span>
+        </label>
+    </form>
+</div>
+{% else %}
+<!-- Upload zone -->
+<form method="post" enctype="multipart/form-data" id="resumeForm">
+    {% csrf_token %}
+    <div style="background:var(--surface);border:2px dashed var(--border);border-radius:16px;padding:60px 40px;text-align:center;margin-bottom:24px;cursor:pointer;transition:border-color 0.2s;"
+        id="dropZone" onclick="document.getElementById('resumeInput').click()"
+        ondragover="event.preventDefault();this.style.borderColor='rgba(26,22,16,0.35)'"
+        ondragleave="this.style.borderColor='var(--border)'" ondrop="handleDrop(event)">
+        <input type="file" name="resume" id="resumeInput" accept=".pdf,.doc,.docx" style="display:none;"
+            onchange="showFile(this)">
+        <div
+            style="font-family:var(--mono);font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;">
+            Drop your resume here</div>
+        <div style="font-weight:700;font-size:18px;margin-bottom:8px;" id="dropLabel">Click to browse files</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:20px;">.pdf &middot; .doc &middot; .docx &middot;
+            max 10MB</div>
+        <button type="button" class="btn-solid"
+            onclick="event.stopPropagation();document.getElementById('resumeInput').click()">Choose File &rarr;</button>
+    </div>
+    <div id="uploadBar" style="display:none;margin-bottom:16px;">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;" id="fileName"></div>
+        <button type="submit" class="btn-solid">Upload &rarr;</button>
+    </div>
+</form>
+{% endif %}
+
+<!-- How it works -->
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px;">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;">
+        <div
+            style="font-family:var(--mono);font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;">
+            Step 01</div>
+        <div style="font-weight:700;font-size:14px;margin-bottom:6px;">Parse your skills</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;">We extract your skills, experience, and
+            education automatically from your CV.</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;">
+        <div
+            style="font-family:var(--mono);font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;">
+            Step 02</div>
+        <div style="font-weight:700;font-size:14px;margin-bottom:6px;">Match to live jobs</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;">Vector similarity search across thousands of
+            live postings, returning only 90%+ matches.</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;">
+        <div
+            style="font-family:var(--mono);font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;">
+            Step 03</div>
+        <div style="font-weight:700;font-size:14px;margin-bottom:6px;">Get notified instantly</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;">You're alerted the moment a high-match role is
+            posted, before the first wave of applicants.</div>
+    </div>
+</div>
+
+<script>
+    function showFile(input) {
+        if (input.files[0]) {
+            document.getElementById('dropLabel').textContent = input.files[0].name;
+            document.getElementById('fileName').textContent = 'Ready to upload: ' + input.files[0].name;
+            document.getElementById('uploadBar').style.display = 'block';
+        }
+    }
+    function handleDrop(e) {
+        e.preventDefault();
+        document.getElementById('dropZone').style.borderColor = 'var(--border)';
+        const file = e.dataTransfer.files[0];
+        if (file) {
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            document.getElementById('resumeInput').files = dt.files;
+            showFile(document.getElementById('resumeInput'));
+        }
+    }
+</script>
+{% endblock %}

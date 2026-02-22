@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load socialaccount %}
+
+{% block title %}Log In | SharedSpace{% endblock %}
+
+{% block content %}
+<section class="sec-dark" style="display:flex; justify-content:center; align-items:center; min-height:80vh;">
+    <div class="warm-card" style="margin-top:40px; margin-bottom: 40px; text-align: center;">
+        <h2 class="card-headline">Welcome <span class="red">Back</span>.</h2>
+        <p style="font-family:var(--mono); font-size:12px; color:var(--card-dim); margin-bottom: 32px;">Sign in to see
+            your matches.</p>
+
+        <div class="card-actions" style="display: flex; flex-direction: column; gap: 16px;">
+            <a href="{% provider_login_url 'google' %}" class="ca-solid"
+                style="text-align:center; text-decoration:none;">Log in with Google</a>
+            <a href="{% url 'account_signup' %}" class="ca-ghost"
+                style="text-align:center; text-decoration:none;">Create an account</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

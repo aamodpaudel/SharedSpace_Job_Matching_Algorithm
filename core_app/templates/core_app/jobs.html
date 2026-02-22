@@ -1,0 +1,68 @@
+{% extends "core_app/dashboard_base.html" %}
+{% block page_title %}Jobs{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div class="page-title">Browse Jobs</div>
+    <div class="page-subtitle">Live job postings powered by Adzuna</div>
+</div>
+
+<!-- Search bar -->
+<form method="get" action="{% url 'jobs' %}" style="display:flex;gap:10px;margin-bottom:20px;">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search jobs e.g. 'ML engineer', 'product manager'..."
+        style="flex:1;padding:10px 16px;border:1.5px solid var(--border);border-radius:8px;font-family:var(--sans);font-size:14px;background:var(--surface);color:var(--text);outline:none;"
+        onfocus="this.style.borderColor='rgba(26,22,16,0.35)'" onblur="this.style.borderColor='var(--border)'">
+    <button type="submit" class="btn-solid">Search</button>
+</form>
+
+<!-- Filter chips -->
+<div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;">
+    <a href="?q=software+engineer" class="btn-outline"
+        style="text-decoration:none;padding:6px 12px;font-size:9px;">Software Engineer</a>
+    <a href="?q=machine+learning" class="btn-outline"
+        style="text-decoration:none;padding:6px 12px;font-size:9px;">Machine Learning</a>
+    <a href="?q=product+manager" class="btn-outline"
+        style="text-decoration:none;padding:6px 12px;font-size:9px;">Product Manager</a>
+    <a href="?q=data+scientist" class="btn-outline" style="text-decoration:none;padding:6px 12px;font-size:9px;">Data
+        Scientist</a>
+    <a href="?q=frontend+developer" class="btn-outline"
+        style="text-decoration:none;padding:6px 12px;font-size:9px;">Frontend</a>
+    <a href="?q=remote+engineer" class="btn-outline"
+        style="text-decoration:none;padding:6px 12px;font-size:9px;">Remote</a>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:10px;">
+    {% for job in jobs %}
+    <a href="{{ job.url }}" target="_blank" style="text-decoration:none;">
+        <div class="job-row" style="align-items:flex-start;">
+            <div
+                style="width:44px;height:44px;border-radius:8px;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--sans);font-weight:800;font-size:14px;color:var(--text);flex-shrink:0;margin-top:2px;">
+                {{ job.company|first|upper }}
+            </div>
+            <div class="job-details">
+                <div class="job-title">{{ job.title }}</div>
+                <div class="job-company">{{ job.company }}{% if job.location %} &middot; {{ job.location }}{% endif %}
+                </div>
+                {% if job.description %}
+                <div style="font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5;">{{ job.description }}...
+                </div>
+                {% endif %}
+                <div class="job-tags" style="margin-top:6px;">
+                    {% for tag in job.tags %}<span class="job-tag">{{ tag }}</span>{% endfor %}
+                    <span class="job-tag">{{ job.salary }}</span>
+                </div>
+            </div>
+            <div
+                style="font-family:var(--mono);font-size:10px;color:var(--muted);flex-shrink:0;text-align:right;white-space:nowrap;">
+                <div>{{ job.posted|slice:":10" }}</div>
+                <div style="margin-top:6px;font-size:9px;letter-spacing:0.08em;color:var(--accent);">VIEW &rarr;</div>
+            </div>
+        </div>
+    </a>
+    {% empty %}
+    <div style="text-align:center;padding:60px;color:var(--muted);font-size:14px;">
+        No results found. Try a different search term.
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

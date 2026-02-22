@@ -1,0 +1,46 @@
+{% extends "core_app/dashboard_base.html" %}
+{% block page_title %}Matches{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div class="page-title">Your Matches</div>
+    <div class="page-subtitle">Jobs matched to your profile — ranked by fit score</div>
+</div>
+
+<!-- Filter bar -->
+<div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+    <button class="btn-solid" style="background:var(--ink);">All Matches</button>
+    <button class="btn-outline">Remote only</button>
+    <button class="btn-outline">With salary</button>
+    <button class="btn-outline">This week</button>
+    <button class="btn-outline">Fully remote</button>
+</div>
+
+<div class="job-list">
+    {% for job in jobs %}
+    <div class="job-row">
+        <div class="job-score">
+            <div class="job-score-num">{{ job.score }}</div>
+            <div class="job-score-pct">match</div>
+        </div>
+        <div class="job-details">
+            <div class="job-title">{{ job.title }}</div>
+            <div class="job-company">{{ job.company }} &middot; {{ job.location }}</div>
+            <div class="job-tags">
+                {% for tag in job.tags %}<span class="job-tag">{{ tag }}</span>{% endfor %}
+                <span class="job-tag">{{ job.type }}</span>
+            </div>
+        </div>
+        {% if job.new %}<div class="job-new">NEW</div>{% endif %}
+        <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+            <button class="btn-solid" style="padding:6px 14px;font-size:9px;">Apply</button>
+            <button class="btn-outline" style="padding:6px 14px;font-size:9px;">Save</button>
+        </div>
+    </div>
+    {% empty %}
+    <div style="text-align:center;padding:60px;color:var(--muted);font-size:14px;">
+        No matches yet. Upload your resume to get started.
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

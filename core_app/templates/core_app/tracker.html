@@ -1,0 +1,48 @@
+{% extends "core_app/dashboard_base.html" %}
+{% block page_title %}Tracker{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div class="page-title">Job Tracker</div>
+    <div class="page-subtitle">Track your applications and interviews in one place</div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px;">
+    {% for label, count, color in tracker_stats|default:"" %}
+    {% empty %}
+    <div class="tracker-stat"
+        style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;">
+        <div class="tracker-stat-num">0</div>
+        <div class="tracker-stat-label">Applied</div>
+    </div>
+    <div class="tracker-stat"
+        style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;">
+        <div class="tracker-stat-num">0</div>
+        <div class="tracker-stat-label">Interviews</div>
+    </div>
+    <div class="tracker-stat"
+        style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;">
+        <div class="tracker-stat-num">0</div>
+        <div class="tracker-stat-label">Offers</div>
+    </div>
+    <div class="tracker-stat"
+        style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;">
+        <div class="tracker-stat-num">0</div>
+        <div class="tracker-stat-label">Saved</div>
+    </div>
+    {% endfor %}
+</div>
+
+<div
+    style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;text-align:center;">
+    <div
+        style="font-family:var(--mono);font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;">
+        No applications tracked yet</div>
+    <div style="font-family:var(--sans);font-weight:700;font-size:18px;margin-bottom:8px;">Start tracking your
+        applications</div>
+    <div style="font-size:13px;color:var(--muted);max-width:360px;margin:0 auto 20px;">
+        Keep all your job applications organized. Mark your progress from applied to offer.
+    </div>
+    <a href="{% url 'matches' %}" class="btn-solid">Find jobs to apply for &rarr;</a>
+</div>
+{% endblock %}

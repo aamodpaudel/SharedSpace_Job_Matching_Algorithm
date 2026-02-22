@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Virtual environment
+venv/
+env/
+.env
+
+# Django
+*.sqlite3
+db.sqlite3
+/staticfiles/
+/media/
+fix_template.py
+
+# Secrets — never commit these
+.env
+*.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Fly.io (not needed for Render)
+# fly.toml kept in case user switches back

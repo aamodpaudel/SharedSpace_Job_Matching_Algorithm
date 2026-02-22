@@ -1,0 +1,546 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> SharedSpace </title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@300;400;500&family=Cabinet+Grotesk:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/theme.css' %}">
+  <style>
+    /* ── LOCAL CURSOR OVERRIDE ── */
+    body { cursor: none !important; }
+    #cur {
+      position: fixed; width: 8px; height: 8px;
+      background: var(--white); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%);
+      mix-blend-mode: difference;
+      transition: width 0.15s, height 0.15s;
+      will-change: left, top;
+    }
+    #cur.big { width: 44px; height: 44px; }
+  </style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="toast"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">SharedSpace<sup>®</sup></a>
+  <div class="nav-links">
+    <a href="#features" class="nav-link">Features</a>
+    <a href="#match" class="nav-link">Matching</a>
+    <a href="#network" class="nav-link">Network</a>
+    <a href="#courses" class="nav-link">Courses</a>
+    <a href="#pricing" class="nav-link">Pricing</a>
+    <a href="{% url 'account_login' %}" class="nav-cta">Get Started</a>
+  </div>
+</nav>
+
+<!-- ════ HERO ════ -->
+<section class="hero" id="join">
+  <div class="hero-ghost">GET HIRED</div>
+
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-eyebrow">
+        <span class="eyebrow-dot"></span>
+        Career matching, reimagined
+      </div>
+
+      <h1 class="hero-h1">
+        Stop applying.<br>
+        Start getting<br>
+        <em>found.</em>
+      </h1>
+
+      <p class="hero-sub">
+        Upload your resume once. Get matched instantly against<br>
+        thousands of live job postings with 90%+ accuracy.<br>
+        Notified the moment the right role appears.
+      </p>
+
+      <div class="upload-box" onclick="this.querySelector('input').click()">
+        <input type="file" accept=".pdf,.doc,.docx" onchange="handleUpload(this)" style="display:none">
+        <span class="upload-icon">📄</span>
+        <div class="upload-title">Drop your resume here</div>
+        <div class="upload-sub">.pdf · .doc · .docx · max 10MB · free to start</div>
+      </div>
+
+      <div class="upload-or"><span>or</span></div>
+
+      <div class="email-row">
+        <input type="email" id="emailInput" placeholder="your@email.com — get notified at 90%+">
+        <button class="email-btn" onclick="window.location.href='{% url 'account_login' %}'">GET STARTED →</button>
+      </div>
+
+      <div class="chips">
+        <button class="chip" onclick="chipClick(this)">software engineering</button>
+        <button class="chip" onclick="chipClick(this)">founding engineer</button>
+        <button class="chip" onclick="chipClick(this)">product management</button>
+        <button class="chip" onclick="chipClick(this)">AI / ML research</button>
+        <button class="chip" onclick="chipClick(this)">Series A startups</button>
+      </div>
+    </div>
+
+    <!-- RIGHT CARD -->
+    <div class="hero-right">
+      <div class="warm-card">
+        <div class="wc-dot d1"></div>
+        <div class="wc-dot d2"></div>
+        <div class="wc-dot d3"></div>
+        <div class="card-fig">( FIG.01 )</div>
+
+        <h2 class="card-headline">
+          Your resume.<br>
+          <span class="red">94%</span> match.<br>
+          Notified instantly.
+        </h2>
+
+        <div class="match-panel" id="heroCard">
+          <div class="match-panel-hd">
+            <span class="mpl">Resume Analysis</span>
+            <span class="mpl-live"><span class="mpldot"></span>Live match</span>
+          </div>
+          <div class="bar-rows">
+            <div class="bar-row">
+              <span class="bar-label">Technical skills</span>
+              <div class="bar-track"><div class="bar-fill" style="width:96%"></div></div>
+              <span class="bar-pct">96%</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">Experience fit</span>
+              <div class="bar-track"><div class="bar-fill" style="width:91%"></div></div>
+              <span class="bar-pct">91%</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">Culture match</span>
+              <div class="bar-track"><div class="bar-fill" style="width:94%"></div></div>
+              <span class="bar-pct">94%</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">Growth potential</span>
+              <div class="bar-track"><div class="bar-fill" style="width:89%"></div></div>
+              <span class="bar-pct">89%</span>
+            </div>
+          </div>
+          <div class="match-total">
+            <span class="total-num">94<span class="total-pct">%</span></span>
+            <span class="total-caption">Email + SMS alert sent. You're first in line.</span>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <button class="ca-solid" onclick="window.location.href='{% url 'account_login' %}'">UPLOAD CV →</button>
+          <button class="ca-ghost" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">HOW IT WORKS</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Marquee -->
+  <div class="hero-marquee">
+    <div class="mq-track">
+      <span class="mq-item">Resume matching</span>
+      <span class="mq-item">90% accuracy</span>
+      <span class="mq-item">Instant alerts</span>
+      <span class="mq-item">Founder networking</span>
+      <span class="mq-item">AI outreach</span>
+      <span class="mq-item">All platforms synced</span>
+      <span class="mq-item">LeetCode sync</span>
+      <span class="mq-item">Coffee chat matching</span>
+      <span class="mq-item">Resume matching</span>
+      <span class="mq-item">90% accuracy</span>
+      <span class="mq-item">Instant alerts</span>
+      <span class="mq-item">Founder networking</span>
+      <span class="mq-item">AI outreach</span>
+      <span class="mq-item">All platforms synced</span>
+      <span class="mq-item">LeetCode sync</span>
+      <span class="mq-item">Coffee chat matching</span>
+    </div>
+  </div>
+</section>
+
+<!-- ════ FEATURES ════ -->
+<section class="sec-dark" id="features">
+  <div class="eyebrow reveal">01 — What we do</div>
+  <div class="features-grid reveal">
+
+    <div class="feat-tile">
+      <div class="feat-big-num">01</div>
+      <span class="feat-icon">🎯</span>
+      <div class="feat-tag">Job Matching</div>
+      <div class="feat-title">Resume-to-job matching at 90%+ accuracy</div>
+      <p class="feat-body">Upload once. Your resume becomes a high-dimensional vector instantly compared against thousands of live postings from LinkedIn, Indeed, Wellfound, and 40+ other platforms — all synced in real time.</p>
+      <ul class="feat-bullets">
+        <li class="feat-bullet">Vector embeddings — not keyword matching</li>
+        <li class="feat-bullet">90%+ threshold only — no noise, no filler</li>
+        <li class="feat-bullet">Email + SMS alert the moment a match appears</li>
+        <li class="feat-bullet">First-mover advantage — you apply before everyone else</li>
+      </ul>
+    </div>
+
+    <div class="feat-tile">
+      <div class="feat-big-num">02</div>
+      <span class="feat-icon">🤝</span>
+      <div class="feat-tag">Founder Networking</div>
+      <div class="feat-title">Find the right people before the job is posted</div>
+      <p class="feat-body">Sync your LeetCode profile or GitHub. The engine identifies top founders and hiring managers whose current company goals align with your exact project interests — then drafts a personalised coffee chat invite automatically.</p>
+      <ul class="feat-bullets">
+        <li class="feat-bullet">LeetCode + GitHub sync for technical signal</li>
+        <li class="feat-bullet">Match against active founders, not job listings</li>
+        <li class="feat-bullet">LinkedIn profiles surfaced for your top matches</li>
+        <li class="feat-bullet">AI-written personalised outreach emails</li>
+      </ul>
+    </div>
+
+    <div class="feat-tile">
+      <div class="feat-big-num">03</div>
+      <span class="feat-icon">⚡</span>
+      <div class="feat-tag">AI Sidecar</div>
+      <div class="feat-title">Automate the parts that drain you</div>
+      <p class="feat-body">Stop rewriting your cover letter for every role. The AI sidecar reads the job description, reads your resume, and produces a tailored, ATS-optimised application in under 30 seconds — ready to send.</p>
+      <ul class="feat-bullets">
+        <li class="feat-bullet">Role-specific cover letter in 30 seconds</li>
+        <li class="feat-bullet">ATS-optimised resume tailoring per application</li>
+        <li class="feat-bullet">Cold email drafts to founders and hiring managers</li>
+        <li class="feat-bullet">Follow-up scheduling and response tracking</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- ════ MATCH DEMO ════ -->
+<section class="sec-warm" id="match">
+  <div class="eyebrow reveal">02 — Job Matching</div>
+  <div class="match-layout">
+
+    <div class="reveal">
+      <h2 class="match-big-title">
+        Only <span class="outline">the</span>
+        <span class="red">right</span>
+        roles.
+      </h2>
+      <p class="match-body-text">
+        Every job platform, aggregated in one place. Every posting scored against your exact profile using vector similarity. You only see roles above 90% — and you're alerted the second they go live, before the first wave of applicants.
+      </p>
+      <div class="two-btn">
+        <button class="btn-warm-dark" onclick="window.location.href='{% url 'account_login' %}'">UPLOAD RESUME →</button>
+        <button class="btn-warm-ghost">SEE HOW IT WORKS</button>
+      </div>
+    </div>
+
+    <!-- Job listing card -->
+    <div class="job-card reveal" id="jobCard">
+      <div class="jc-header">
+        <span class="jc-label">Top Matches — Live</span>
+        <span class="jc-live"><span class="mpldot"></span>Syncing 40+ platforms</span>
+      </div>
+      <div class="jc-body">
+        <div class="job-item">
+          <div class="job-score-badge">97%<span>match</span></div>
+          <div class="job-info">
+            <div class="job-title">Senior Full-Stack Engineer</div>
+            <div class="job-company">Linear · San Francisco / Remote</div>
+            <div class="job-tags">
+              <span class="job-tag">React</span>
+              <span class="job-tag">TypeScript</span>
+              <span class="job-tag">$180-220K</span>
+            </div>
+          </div>
+          <span class="job-new">NEW</span>
+        </div>
+        <div class="job-item">
+          <div class="job-score-badge">94%<span>match</span></div>
+          <div class="job-info">
+            <div class="job-title">Founding Engineer</div>
+            <div class="job-company">Startup · YC S25 · Remote</div>
+            <div class="job-tags">
+              <span class="job-tag">Python</span>
+              <span class="job-tag">FastAPI</span>
+              <span class="job-tag">Equity</span>
+            </div>
+          </div>
+          <span class="job-new">NEW</span>
+        </div>
+        <div class="job-item">
+          <div class="job-score-badge">91%<span>match</span></div>
+          <div class="job-info">
+            <div class="job-title">ML Engineer — Inference</div>
+            <div class="job-company">Mistral AI · Paris / Remote</div>
+            <div class="job-tags">
+              <span class="job-tag">PyTorch</span>
+              <span class="job-tag">CUDA</span>
+              <span class="job-tag">€130-160K</span>
+            </div>
+          </div>
+          <span style="font-family:var(--mono);font-size:8px;color:var(--card-dim)">2h ago</span>
+        </div>
+      </div>
+      <div class="jc-footer">
+        showing 3 of 14 matches above 90% · updated 4 minutes ago
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ════ FOUNDER NETWORK ════ -->
+<section class="sec-dark" id="network">
+  <div class="eyebrow reveal">03 — Founder Network</div>
+  <div class="founder-layout">
+
+    <div class="reveal">
+      <h2 class="founder-left-title">
+        Meet the people<br>
+        building what<br>
+        <em>you care about.</em>
+      </h2>
+      <p class="founder-body">
+        Sync your LeetCode and GitHub. The engine reads your actual problem-solving patterns and project history — then surfaces founders and engineering leaders whose current company challenges match your strengths. Coffee chat invites are written for you.
+      </p>
+      <div class="two-btn">
+        <button class="btn-dark" onclick="window.location.href='{% url 'account_login' %}'">SYNC LEETCODE →</button>
+        <button class="btn-ghost-light">SYNC GITHUB</button>
+      </div>
+    </div>
+
+    <div class="founder-cards reveal" id="founderCards">
+      <div class="founder-card">
+        <div class="founder-avatar">👩‍💻</div>
+        <div class="founder-info">
+          <div class="founder-name">Sarah Chen</div>
+          <div class="founder-role">CTO · Founder @ DataLayer (YC W24)</div>
+          <div class="founder-match-row">
+            <div class="founder-track"><div class="founder-fill" style="width:94%"></div></div>
+            <span class="founder-pct">94% match</span>
+          </div>
+          <div class="founder-tags">
+            <span class="founder-tag">Distributed Systems</span>
+            <span class="founder-tag">Rust</span>
+            <span class="founder-tag">Series A</span>
+          </div>
+        </div>
+        <span class="founder-action">INVITE →</span>
+      </div>
+      <div class="founder-card">
+        <div class="founder-avatar">👨‍🚀</div>
+        <div class="founder-info">
+          <div class="founder-name">Marcus Rivera</div>
+          <div class="founder-role">VP Eng · Hiring @ Vercel</div>
+          <div class="founder-match-row">
+            <div class="founder-track"><div class="founder-fill" style="width:91%"></div></div>
+            <span class="founder-pct">91% match</span>
+          </div>
+          <div class="founder-tags">
+            <span class="founder-tag">Next.js</span>
+            <span class="founder-tag">Edge Runtime</span>
+            <span class="founder-tag">Open Source</span>
+          </div>
+        </div>
+        <span class="founder-action">INVITE →</span>
+      </div>
+      <div class="founder-card">
+        <div class="founder-avatar">🧠</div>
+        <div class="founder-info">
+          <div class="founder-name">Priya Nair</div>
+          <div class="founder-role">Founder @ Andsend · Ex-Anthropic</div>
+          <div class="founder-match-row">
+            <div class="founder-track"><div class="founder-fill" style="width:88%"></div></div>
+            <span class="founder-pct">88% match</span>
+          </div>
+          <div class="founder-tags">
+            <span class="founder-tag">LLM Inference</span>
+            <span class="founder-tag">Python</span>
+            <span class="founder-tag">Hiring</span>
+          </div>
+        </div>
+        <span class="founder-action">INVITE →</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ════ COURSES ════ -->
+<section class="sec-warm2" id="courses">
+  <div class="eyebrow reveal">04 — Courses</div>
+  <div style="max-width:560px;margin-bottom:56px" class="reveal">
+    <h2 style="font-family:var(--sans);font-weight:900;font-size:clamp(40px,5vw,64px);letter-spacing:-0.03em;line-height:0.95;color:var(--card-ink);margin-bottom:20px">
+      Get sharper.<br>
+      <span style="-webkit-text-stroke:2px var(--card-ink);color:transparent">Get hired</span><span style="color:var(--red)"> faster.</span>
+    </h2>
+    <p style="font-family:var(--mono);font-size:12px;color:var(--card-dim);line-height:1.9">Short, tactical courses that directly improve your match score and your chances of getting a response. No fluff — just what works in 2026.</p>
+  </div>
+
+  <div class="courses-grid reveal">
+    <div class="course-card">
+      <div class="course-thumb">✍️<span class="course-free">FREE</span></div>
+      <div class="course-body">
+        <div class="course-tag">Writing</div>
+        <div class="course-title">Write a Cover Letter That Gets Read</div>
+        <div class="course-meta">45 min · AI-assisted exercises</div>
+      </div>
+    </div>
+    <div class="course-card">
+      <div class="course-thumb">📋<span class="course-free">FREE</span></div>
+      <div class="course-body">
+        <div class="course-tag">Resume</div>
+        <div class="course-title">Build an ATS-Proof Resume in 60 Minutes</div>
+        <div class="course-meta">60 min · Template included</div>
+      </div>
+    </div>
+    <div class="course-card">
+      <div class="course-thumb">🤖</div>
+      <div class="course-body">
+        <div class="course-tag">Automation</div>
+        <div class="course-title">Automate Your Entire Job Search with AI</div>
+        <div class="course-meta">2h 30min · Pro subscribers</div>
+      </div>
+    </div>
+    <div class="course-card">
+      <div class="course-thumb">☕</div>
+      <div class="course-body">
+        <div class="course-tag">Networking</div>
+        <div class="course-title">The Cold Outreach Playbook for Developers</div>
+        <div class="course-meta">1h · Scripts & templates</div>
+      </div>
+    </div>
+    <div class="course-card">
+      <div class="course-thumb">🎯</div>
+      <div class="course-body">
+        <div class="course-tag">Strategy</div>
+        <div class="course-title">How to Target Startups Before They Post</div>
+        <div class="course-meta">1h 15min · Pro subscribers</div>
+      </div>
+    </div>
+    <div class="course-card">
+      <div class="course-thumb">💡<span class="course-free">FREE</span></div>
+      <div class="course-body">
+        <div class="course-tag">AI Literacy</div>
+        <div class="course-title">What Hiring Managers Actually Use AI For</div>
+        <div class="course-meta">30 min · Updated monthly</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ PRICING ════ -->
+<section class="sec-dark" id="pricing">
+  <div class="eyebrow reveal">05 — Pricing</div>
+  <div class="pricing-layout">
+    <div class="reveal">
+      <div class="price-num"><sup>$</sup>125</div>
+      <p class="price-cadence">per year · that's $10.41 a month · cancel anytime</p>
+    </div>
+
+    <div class="price-card reveal">
+      <div class="pc-dot1"></div>
+      <div class="pc-dot2"></div>
+      <div class="pc-dot3"></div>
+      <div class="price-card-title">Everything you need<br>to land the role.</div>
+      <ul class="price-features">
+        <li class="price-feat">Resume upload + instant job matching across 40+ platforms</li>
+        <li class="price-feat">Email + SMS alerts the moment a 90%+ match appears</li>
+        <li class="price-feat">LeetCode & GitHub sync for founder matching</li>
+        <li class="price-feat">AI-written cover letters, tailored per application</li>
+        <li class="price-feat">Coffee chat outreach emails — drafted and sent automatically</li>
+        <li class="price-feat">All courses unlocked — including pro-only content</li>
+        <li class="price-feat">Resume ATS optimiser per role, unlimited uses</li>
+      </ul>
+      <div class="price-btns">
+        <button class="pb-s" onclick="window.location.href='{% url 'account_login' %}'">START FREE TRIAL →</button>
+        <button class="pb-g">SEE DEMO</button>
+      </div>
+    </div>
+  </div>
+
+  <p style="text-align:center;font-family:var(--mono);font-size:10px;color:rgba(245,239,224,0.18);margin-top:28px;letter-spacing:0.08em">
+    14-day free trial · Cancel anytime
+  </p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">SharedSpace<sup>®</sup></div>
+  <div class="footer-links">
+    <a href="#" class="footer-link">GitHub</a>
+    <a href="#" class="footer-link">Blog</a>
+    <a href="#" class="footer-link">Privacy</a>
+    <a href="#" class="footer-link">Terms</a>
+    <a href="#" class="footer-link">Contact</a>
+  </div>
+  <div class="footer-copy">© 2026 SharedSpace — Career Matching, Reimagined</div>
+</footer>
+
+<script>
+// ── CURSOR ──
+const cur = document.getElementById('cur');
+document.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX + 'px';
+  cur.style.top = e.clientY + 'px';
+});
+document.querySelectorAll('a,button,input,.chip,.founder-card,.course-card,.feat-tile,.job-item').forEach(el => {
+  el.addEventListener('mouseenter', () => cur.classList.add('big'));
+  el.addEventListener('mouseleave', () => cur.classList.remove('big'));
+});
+
+// ── EMAIL / UPLOAD ──
+function handleEmail() {
+  const v = document.getElementById('emailInput').value.trim();
+  toast(v ? '✓ you\'re in. we\'ll alert you the moment a 90%+ match appears.' : 'enter your email to get started.');
+  if (v) document.getElementById('emailInput').value = '';
+}
+function handleUpload(input) {
+  if (input.files[0]) toast('✓ resume uploaded — matching against live postings now...');
+}
+document.getElementById('emailInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleEmail();
+});
+
+// ── CHIPS ──
+function chipClick(el) {
+  el.style.borderColor = 'rgba(245,239,224,0.35)';
+  el.style.color = '#f5efe0';
+  setTimeout(() => { el.style.borderColor = ''; el.style.color = ''; }, 2000);
+  toast('filtering for: ' + el.textContent);
+}
+
+// ── TOAST ──
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.opacity = '1';
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.style.opacity = '0', 3200);
+}
+
+// ── SCROLL REVEAL ──
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(r => obs.observe(r));
+
+// ── ANIMATE BARS ──
+function animateBars(el, selector) {
+  el.querySelectorAll(selector).forEach((b, i) => {
+    setTimeout(() => b.classList.add('go'), i * 140 + 300);
+  });
+}
+// Hero card on load
+setTimeout(() => animateBars(document.getElementById('heroCard'), '.bar-fill'), 900);
+
+// Founder fills on scroll
+const fObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { animateBars(e.target, '.founder-fill'); fObs.unobserve(e.target); }
+  });
+}, { threshold: 0.3 });
+const fc = document.getElementById('founderCards');
+if (fc) fObs.observe(fc);
+</script>
+</body>
+</html>
