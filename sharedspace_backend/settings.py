@@ -103,15 +103,16 @@ TEMPLATES = [
 WSGI_APPLICATION = 'sharedspace_backend.wsgi.application'
 
 
-# Database — use /data volume on Fly.io for persistence, local otherwise
-import os as _os
-_DATA_DIR = _os.environ.get('DATA_DIR', str(BASE_DIR))
+# Database
+import dj_database_url
 
+# Use Neon PostgreSQL in production, fall back to SQLite locally
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': _os.path.join(_DATA_DIR, 'db.sqlite3'),
-    }
+    'default': dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+        conn_health_checks=True,
+    )
 }
 
 
@@ -158,7 +159,7 @@ STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 # Media files (user-uploaded resumes etc.)
 MEDIA_URL = '/media/'
-MEDIA_ROOT = _os.path.join(_DATA_DIR, 'media')
+MEDIA_ROOT = BASE_DIR / 'media'
 
 # ── HTTPS / SECURITY FLAGS (active in production when DEBUG=False) ──
 if not DEBUG:
