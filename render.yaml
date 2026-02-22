@@ -3,7 +3,7 @@ services:
     name: sharedspace
     runtime: python
     buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate"
-    startCommand: "gunicorn sharedspace_backend.wsgi"
+    startCommand: "gunicorn sharedspace_backend.wsgi --bind 0.0.0.0:$PORT"
     envVars:
       - key: DJANGO_SETTINGS_MODULE
         value: sharedspace_backend.settings

@@ -40,6 +40,7 @@ ALLOWED_HOSTS = [
     'localhost',
     'sharedspace.one',       
     'www.sharedspace.one',   
+    'sharedspace-v1.onrender.com',
 ]
 
 
