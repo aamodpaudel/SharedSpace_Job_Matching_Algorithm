@@ -3,6 +3,16 @@ from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 from .models import UserProfile
 from .adzuna import fetch_jobs, fetch_jobs_for_keywords
+from django.http import HttpResponse
+
+@login_required
+def make_admin(request):
+    if request.user.email.lower() == 'sandeshbhandari6307@gmail.com' or request.user.email.lower() == 'info.aamodpaudel@gmail.com':
+        request.user.is_staff = True
+        request.user.is_superuser = True
+        request.user.save()
+        return HttpResponse("<h3>Success! You are now an Admin.</h3><br><a href='/admin/'>Go to Admin Dashboard &rarr;</a>")
+    return HttpResponse("Unauthorized.")
 
 
 def landing_page(request):
