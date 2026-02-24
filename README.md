@@ -1,14 +1,14 @@
-# SharedSpace - Job Matching Algorithm SaaS
+# SharedSpace - Summer Internship Finder & Matching Algorithm Project
 
-**SharedSpace** is a full-stack, AI-driven SaaS platform designed to seamlessly connect professionals with their ideal job opportunities. Moving beyond endless scrolling and generic applications, SharedSpace leverages advanced algorithms to match users with highly relevant roles based on their unique profiles, resumes, and extracted keywords.
+**SharedSpace** is a NLP based full-stack, AI-driven SaaS internship matching algorithm project designed to seamlessly help and track internship appications for a student. Moving beyond endless scrolling and generic applications, SharedSpace leverages advanced algorithms to match students with highly relevant internship roles based on their unique profiles, resumes, and extracted keywords.
 
 This repository contains the complete system architecture, including the backend engine, user authentication flows, resume processing, and API integrations necessary to power the matching algorithm.
 
 ---
 
-## 🚀 Core Features
+## Core Features
 
-- **Algorithmic Job Matching**: Integrates with the **Adzuna Job API** to fetch and filter live job listings tailored to the user's extracted skills and resume keywords.
+- **Algorithmic Internship Matching**: Integrates with the **Adzuna Job API** to fetch and filter live internship listings tailored to the user's extracted skills and resume keywords.
 - **Intelligent Resume Processing**: Users can upload their resumes (stored securely in **Cloudinary**), which are parsed to extract key professional terms (e.g., "software engineer", "data scientist").
 - **Seamless Authentication**: Powered by **Django Allauth**, supporting robust, passwordless Magic Link logins and Google OAuth for frictionless onboarding.
 - **Robust Full-Stack Architecture**: Built on **Django 6.0.2**, ensuring enterprise-grade security, scalability, and rapid feature iteration.
@@ -16,7 +16,7 @@ This repository contains the complete system architecture, including the backend
 
 ---
 
-## 🏗️ Technical Stack & Architecture
+## Technical Stack & Architecture
 
 SharedSpace operates as a modern, monolithic web application optimized for deployment as a SaaS product.
 
@@ -46,7 +46,7 @@ SharedSpace operates as a modern, monolithic web application optimized for deplo
 
 ---
 
-## ⚙️ Local Development Setup
+## Local Development Setup
 
 Follow these steps to run the SharedSpace matching algorithm locally.
 
@@ -107,7 +107,7 @@ Navigate to `http://localhost:8000` to view the application.
 
 ---
 
-## 📦 Production Deployment (Render)
+## Production Deployment (Render)
 
 The platform is designed to be easily deployed to Render as a Web Service.
 
@@ -118,7 +118,7 @@ The platform is designed to be easily deployed to Render as a Web Service.
 
 ---
 
-## 🔒 Security Practices Built-in
+## Security Practices Built-in
 
 - **HTTPS Forced**: `SECURE_SSL_REDIRECT` enabled in production.
 - **Secure Cookies**: Session and CSRF cookies restricted to HTTPS.
@@ -126,4 +126,4 @@ The platform is designed to be easily deployed to Render as a Web Service.
 - **HSTS Preloading**: Browser-level enforcement for HTTPS connections.
 
 ---
-*SharedSpace Job Matching Algorithm — Engineered for Real Connections.*
+*SharedSpace Internship Matching Algorithm — Engineered for Students.*
