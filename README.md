@@ -1,133 +1,129 @@
-# sharedspace-v1
+# SharedSpace - Job Matching Algorithm SaaS
 
-**SharedSpace**          
+**SharedSpace** is a full-stack, AI-driven SaaS platform designed to seamlessly connect professionals with their ideal job opportunities. Moving beyond endless scrolling and generic applications, SharedSpace leverages advanced algorithms to match users with highly relevant roles based on their unique profiles, resumes, and extracted keywords.
 
-**Version:** 1.0 (February 2026)  
-**Author:** Sandesh Bhandari
-
-***
-
-SharedSpace is a serious, privacy-focused matchmaking platform that connects people only when mutual compatibility exceeds 90%.
-No swiping. No browsing. No endless scrolling.
-One-time $29 payment unlocks mutual matches (double-blind reveal).
-Built for real connections, not engagement addiction.
-Core features (in dev):
-
-High-threshold vector matching engine
-Magic link auth + Supabase backend
-Stripe one-time payments
-Resend emails
-Realtime chat post-unlock
-
-Designed to fix what's broken in modern dating.
-
-Open source (MIT).
-
-***
-Frontend live at: https://sharedspace.one
-***
-
-### High-Level Stack Overview
-- **Frontend Hosting** → GitHub Pages (static: index.html + onboarding.html)
-- **Database + Auth + Realtime + Vectors** → Supabase (PostgreSQL + pgvector extension + built-in auth + realtime)
-- **Matching Engine / Vector Processing** → Python (FastAPI) microservice
-- **Email Notifications** → Resend (custom SMTP for branded magic links + match alerts)
-- **Payments** → Stripe (one-time $29 checkout + webhook for unlock)
-- **Hosting for Python service** → Railway (~$5/mo hobby plan)
-- **OpenAI/Gemini** → For generating embeddings (via API calls from Python service)
-
-### Architecture Flow Diagram 
-
-```
-User (browser) 
-  ↓ (HTTPS)
-GitHub Pages (static frontend: landing + onboarding)
-  ↓ Magic link click → redirect
-Supabase Auth (magic links / OTP)
-  ↓ Session token
-Frontend → Supabase JS client (onboarding data save to profiles table)
-
-Onboarding complete
-  ↓ Insert profile + generate embedding (frontend calls Python API or background)
-Python FastAPI (Railway)
-  ├── Receives profile data / triggers embedding
-  ├── Calls OpenAI/Gemini → generate vector embedding
-  ├── Upserts embedding to Supabase profiles table (pgvector column)
-  └── Cron/job or webhook → runs matching:
-      - Query Supabase with cosine similarity (>90% mutual)
-      - Insert match row if mutual
-
-Match found (mutual >90%)
-  ↓ Supabase insert → triggers realtime + edge function (optional)
-Resend → sends "You have a match!" email to both users
-  ↓ User clicks → pays $29 (Stripe checkout)
-Stripe Checkout → redirects back
-  ↓ webhook to FastAPI
-FastAPI → verifies webhook → updates match.is_unlocked = true in Supabase
-
-Both paid & unlocked
-  ↓ Supabase Realtime subscription
-Frontend chat channel (match-specific) → postgres_changes INSERT on messages table
-  → Real-time messages appear (no polling)
-
-All data (profiles, embeddings, matches, messages, payments) lives in Supabase tables with RLS for security.
-```
-
-***
-
-### Components Breakdown
-
-1. **Supabase (Core – Free tier sufficient at launch)**
-   - PostgreSQL database
-   - pgvector extension: store embeddings in `profiles.embedding` column (vector(1536) or whatever dim OpenAI uses)
-   - Auth: Magic links (passwordless) – send via Supabase default or custom Resend SMTP
-   - Realtime: Enable on `messages` table → subscribe to INSERTs filtered by match_id
-   - Row Level Security (RLS): Enforce user can only read/write own profile/messages
-   - Tables (from your schema.sql):
-     - users (auth.users – auto-managed)
-     - profiles (id, data fields, embedding vector)
-     - matches (user1_id, user2_id, similarity_score, is_unlocked)
-     - messages (match_id, sender_id, content, timestamp)
-     - payments (match_id, user_id, stripe_session_id, status)
-
-2. **Python FastAPI Microservice (Railway)**
-   - Framework: FastAPI (async, auto docs at /docs)
-   - Endpoints (core ones):
-     - POST /embed → generate & upsert embedding for new profile
-     - POST /match → trigger matching run (cron or on-demand)
-     - Webhook /stripe → handle checkout.session.completed → unlock match
-     - Possibly /notify → manual trigger Resend emails
-   - Dependencies: supabase-py, openai (or google-generativeai), resend-py, stripe, fastapi, uvicorn
-   - Runs as single service (~$5/mo on Railway hobby)
-   - Env vars (set in Railway dashboard):
-     - SUPABASE_URL
-     - SUPABASE_SERVICE_KEY (for admin access)
-     - OPENAI_API_KEY (or GEMINI)
-     - RESEND_API_KEY
-     - STRIPE_SECRET_KEY
-     - STRIPE_WEBHOOK_SECRET
-
-3. **Resend**
-   - Handles all outbound emails: magic links (branded), match notifications
-   - Integrate: Set as custom SMTP in Supabase Auth settings OR call Resend API directly from FastAPI
-
-4. **Stripe**
-   - One-time payment only ($29)
-   - Flow: Frontend → Stripe Checkout session → redirect success → webhook to FastAPI
-   - Webhook verifies signature → updates Supabase match row
-
-5. **Railway**
-   - Deploys FastAPI from GitHub repo (backend/ folder)
-   - Auto-builds with requirements.txt
-   - Exposes public URL (e.g. https://sharedspace-backend.up.railway.app)
-   - Set PORT env if needed (FastAPI defaults to 8000)
+This repository contains the complete system architecture, including the backend engine, user authentication flows, resume processing, and API integrations necessary to power the matching algorithm.
 
 ---
 
-### Key Security / Best Practices
-- Never commit .env or keys
-- Use Supabase service_role key ONLY in backend, not frontend.
-- RLS on all tables: profiles only editable by owner, matches/messages scoped to participants
-- Rate-limit matching runs to avoid high OpenAI costs
-- Log errors (add Sentry)
+## 🚀 Core Features
 
+- **Algorithmic Job Matching**: Integrates with the **Adzuna Job API** to fetch and filter live job listings tailored to the user's extracted skills and resume keywords.
+- **Intelligent Resume Processing**: Users can upload their resumes (stored securely in **Cloudinary**), which are parsed to extract key professional terms (e.g., "software engineer", "data scientist").
+- **Seamless Authentication**: Powered by **Django Allauth**, supporting robust, passwordless Magic Link logins and Google OAuth for frictionless onboarding.
+- **Robust Full-Stack Architecture**: Built on **Django 6.0.2**, ensuring enterprise-grade security, scalability, and rapid feature iteration.
+- **Automated Deployment Ready**: Pre-configured for seamless deployment on **Render** using Gunicorn, WhiteNoise for static file serving, and PostgreSQL.
+
+---
+
+## 🏗️ Technical Stack & Architecture
+
+SharedSpace operates as a modern, monolithic web application optimized for deployment as a SaaS product.
+
+### Backend Engine & Framework
+- **Framework**: Django 6.0.2 (Python)
+- **Database**: SQLite (Local Dev) / PostgreSQL (Neon DB for Production)
+- **ORM**: Django ORM with automatic signal-based profile creation
+
+### Authentication & User Management
+- **Library**: `django-allauth`
+- **Supported Methods**: Email/Magic Link (Passwordless) and Google OAuth
+- **Profile Data**: Extends base user models to track resume upload status, Cloudinary URLs, and parsed keywords (`UserProfile` model).
+
+### External APIs & Third-Party Integrations
+- **Job Data Engine**: **Adzuna Job API** (provides real-time job listings matched against user keywords).
+- **Media & File Storage**: **Cloudinary** (persistent, cloud-based storage for user resumes and media via `cloudinary_storage`).
+
+### Frontend & UI
+- **Templating**: Django Templates (`core_app`, `account`)
+- **Styling**: Vanilla CSS (extracted and minified via custom build scripts)
+- **Assets**: Managed by Django `staticfiles` and compressed via `whitenoise.middleware.WhiteNoiseMiddleware` in production.
+
+### Deployment & DevOps
+- **Hosting**: Render (`render.yaml` provided)
+- **Server**: Gunicorn (`sharedspace_backend.wsgi`)
+- **Static Files**: WhiteNoise
+
+---
+
+## ⚙️ Local Development Setup
+
+Follow these steps to run the SharedSpace matching algorithm locally.
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/aamodpaudel/SharedSpace_Job_Matching_Algorithm.git
+cd SharedSpace_Job_Matching_Algorithm
+```
+
+### 2. Environment Configuration
+Create a `.env` file in the root directory and configure the following variables:
+
+```env
+# Django Core
+DJANGO_SECRET_KEY=your_secure_random_key
+DEBUG=True
+
+# Database (Optional for local, defaults to SQLite)
+# DATABASE_URL=postgres://user:password@host:port/database
+
+# Authentication (Google OAuth)
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+
+# Adzuna Job API
+ADZUNA_APP_ID=your_adzuna_app_id
+ADZUNA_APP_KEY=your_adzuna_app_key
+ADZUNA_COUNTRY=us
+
+# Cloudinary Storage
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_cloudinary_api_key
+CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+```
+
+### 3. Install Dependencies
+Ensure you have Python 3.10+ installed.
+
+```bash
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### 4. Database Migrations
+Apply the initial schema:
+
+```bash
+python manage.py makemigrations
+python manage.py migrate
+```
+
+### 5. Run the Server
+```bash
+python manage.py runserver
+```
+Navigate to `http://localhost:8000` to view the application.
+
+---
+
+## 📦 Production Deployment (Render)
+
+The platform is designed to be easily deployed to Render as a Web Service.
+
+1. Connect your GitHub repository to Render.
+2. Render will automatically detect the `render.yaml` configuration.
+3. Configure your Environment Variables in the Render Dashboard (specifically `DJANGO_SECRET_KEY`, Database credentials, Adzuna, and Cloudinary keys).
+4. Render handles the build process: `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`.
+
+---
+
+## 🔒 Security Practices Built-in
+
+- **HTTPS Forced**: `SECURE_SSL_REDIRECT` enabled in production.
+- **Secure Cookies**: Session and CSRF cookies restricted to HTTPS.
+- **Environment Variables**: Total separation of secrets from the codebase using `python-dotenv`.
+- **HSTS Preloading**: Browser-level enforcement for HTTPS connections.
+
+---
+*SharedSpace Job Matching Algorithm — Engineered for Real Connections.*
